@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>⚡ Крестики‑нолики · Веб‑клиент</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+        }
+        body {
+            background: linear-gradient(145deg, #0b0e1a 0%, #1a1f2f 100%);
+            min-height: 100vh;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+        }
+        .app {
+            max-width: 1100px;
+            width: 100%;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 24px;
+            justify-content: center;
+            align-items: flex-start;
+        }
+        .card {
+            background: rgba(22, 28, 45, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 32px;
+            padding: 28px 24px;
+            box-shadow: 0 25px 40px -12px rgba(0,0,0,0.6), inset 0 0 0 1px rgba(255,255,255,0.03);
+            color: #eef2ff;
+        }
+        .left-panel {
+            flex: 1 1 320px;
+            max-width: 400px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .right-panel {
+            flex: 1 1 420px;
+            min-width: 360px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        h2, h3 {
+            margin: 0 0 14px 0;
+            font-weight: 500;
+            letter-spacing: -0.02em;
+            color: #cfd9ff;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        h2 {
+            font-size: 1.6rem;
+            border-bottom: 1px solid #2f3a5a;
+            padding-bottom: 8px;
+        }
+        h3 {
+            font-size: 1.2rem;
+            color: #aab7e0;
+        }
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-bottom: 16px;
+        }
+        label {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            color: #8f9ec9;
+            font-weight: 500;
+        }
+        input {
+            background: #0b0f1c;
+            border: 1px solid #2a3350;
+            border-radius: 16px;
+            padding: 14px 18px;
+            font-size: 0.95rem;
+            color: #f0f4ff;
+            outline: none;
+            transition: 0.2s;
+            width: 100%;
+        }
+        input:focus {
+            border-color: #5b7cfa;
+            box-shadow: 0 0 0 3px rgba(91, 124, 250, 0.2);
+        }
+        input::placeholder {
+            color: #55648b;
+        }
+        button {
+            background: linear-gradient(135deg, #3f5efb 0%, #5b7cfa 100%);
+            border: none;
+            border-radius: 40px;
+            padding: 14px 20px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: white;
+            cursor: pointer;
+            transition: 0.15s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 8px 18px -6px #1e2a6b;
+            letter-spacing: 0.01em;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        button:hover:not(:disabled) {
+            filter: brightness(1.15);
+            transform: scale(1.01);
+        }
+        button:active:not(:disabled) {
+            transform: scale(0.98);
+        }
+        button:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+        .secondary-btn {
+            background: #242d45;
+            box-shadow: none;
+            border: 1px solid #3a4767;
+            color: #cbd5ff;
+        }
+        .secondary-btn:hover:not(:disabled) {
+            background: #2f3a58;
+        }
+        .small-btn {
+            padding: 8px 16px;
+            font-size: 0.8rem;
+            border-radius: 30px;
+            background: #1e273f;
+            border: 1px solid #37446a;
+            color: #b7c4f0;
+            box-shadow: none;
+        }
+        .btn-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 8px;
+            align-items: center;
+        }
+        .game-list {
+            background: #0e1322;
+            border-radius: 24px;
+            padding: 8px;
+            max-height: 220px;
+            overflow-y: auto;
+            border: 1px solid #202a44;
+            margin-bottom: 12px;
+            font-size: 0.9rem;
+        }
+        .game-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 16px;
+            border-radius: 18px;
+            background: #151d30;
+            margin-bottom: 6px;
+            border: 1px solid #273151;
+            transition: 0.1s;
+            cursor: pointer;
+            color: #c6d2ff;
+        }
+        .game-item:hover {
+            background: #1d2742;
+            border-color: #4a5d9e;
+        }
+        .game-item .uuid {
+            font-family: monospace;
+            font-size: 0.8rem;
+            color: #95a7e0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            max-width: 160px;
+        }
+        .board {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            background: #0b0f1c;
+            padding: 14px;
+            border-radius: 32px;
+            border: 1px solid #222d4a;
+            aspect-ratio: 1 / 1;
+            width: 100%;
+            max-width: 380px;
+            margin: 0 auto;
+        }
+        .cell {
+            background: #141b2e;
+            border-radius: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3.8rem;
+            font-weight: 700;
+            color: #bbd0ff;
+            cursor: pointer;
+            transition: 0.1s;
+            border: 2px solid #233152;
+            box-shadow: inset 0 0 12px rgba(0,0,0,0.5);
+            aspect-ratio: 1 / 1;
+            myUser-select: none;
+        }
+        .cell:hover {
+            background: #1e2942;
+            border-color: #3e5aa0;
+        }
+        .cell.x {
+            color: #6b9aff;
+            text-shadow: 0 0 12px #3f7bff;
+        }
+        .cell.o {
+            color: #ff8f6b;
+            text-shadow: 0 0 12px #ff6b3f;
+        }
+        .cell.disabled {
+            cursor: not-allowed;
+            opacity: 0.8;
+        }
+        .status {
+            background: #0d1425;
+            border-radius: 30px;
+            padding: 14px 20px;
+            font-size: 0.95rem;
+            color: #b0c1f0;
+            border: 1px solid #27345a;
+            margin: 12px 0;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .message-badge {
+            background: #202e4c;
+            padding: 8px 18px;
+            border-radius: 30px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #ccdaff;
+        }
+        .error {
+            color: #ff8a8a;
+            background: #2f1a24;
+            padding: 12px 16px;
+            border-radius: 30px;
+            font-size: 0.9rem;
+            border: 1px solid #6f3845;
+            word-break: break-word;
+        }
+        .flex-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+        }
+        .uuid-display {
+            font-family: monospace;
+            background: #0d1322;
+            border-radius: 30px;
+            padding: 10px 16px;
+            font-size: 0.8rem;
+            border: 1px solid #2b3658;
+            color: #9db1f0;
+            word-break: break-all;
+        }
+        .hidden {
+            display: none;
+        }
+        .loading {
+            opacity: 0.6;
+            pointer-events: none;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0d1322;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #2f3d63;
+            border-radius: 10px;
+        }
+        hr {
+            border: none;
+            border-top: 1px solid #202b47;
+            margin: 18px 0;
+        }
+
+        /* Модальное окно регистрации */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(4, 7, 16, 0.75);
+            backdrop-filter: blur(6px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 16px;
+        }
+        .modal-overlay.hidden {
+            display: none;
+        }
+        .modal-card {
+            background: #161c2d;
+            border: 1px solid #2f3a5a;
+            border-radius: 32px;
+            padding: 28px 24px;
+            width: 100%;
+            max-width: 380px;
+            box-shadow: 0 30px 50px -12px rgba(0,0,0,0.8);
+            color: #eef2ff;
+        }
+        .modal-card h3 {
+            margin-bottom: 18px;
+            font-size: 1.3rem;
+        }
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 8px;
+        }
+        .modal-actions button {
+            flex: 1;
+        }
+    </style>
+</head>
+<body>
+<div class="app">
+    <!-- ЛЕВАЯ ПАНЕЛЬ: Авторизация и управление играми -->
+    <div class="left-panel card">
+        <h2>🔐 Аккаунт</h2>
+
+        <div class="field">
+            <label>Имя пользователя</label>
+            <input id="usernameInput" type="text" placeholder="например, player1" autocomplete="username">
+        </div>
+        <div class="field">
+            <label>Пароль</label>
+            <input id="passwordInput" type="password" placeholder="••••••••" autocomplete="current-password">
+        </div>
+        <div class="btn-row">
+            <button id="signUpBtn" class="secondary-btn">Зарегистрироваться</button>
+        </div>
+
+        <div class="field" style="margin-top: 12px;">
+            <label>Ваш UUID пользователя</label>
+            <input id="userUuidInput" type="text" placeholder="заполнится после входа">
+        </div>
+        <button id="setUserBtn" class="small-btn" style="align-self: flex-start;">💾 Сохранить UUID пользователя</button>
+
+        <hr>
+        <h2>🎮 Игры</h2>
+
+        <div class="flex-row">
+            <button id="refreshGamesBtn" class="secondary-btn">↻ Обновить список</button>
+        </div>
+        <div id="gameListContainer" class="game-list">
+            <div style="color:#7a8ab0; text-align:center; padding:12px;">— игры не загружены —</div>
+        </div>
+
+        <div class="field">
+            <label>UUID игры (присоединиться / загрузить)</label>
+            <input id="gameUuidInput" type="text" placeholder="UUID игры">
+        </div>
+        <div class="btn-row">
+            <button id="joinGameBtn" class="secondary-btn">🤝 Присоединиться к игре</button>
+            <button id="loadGameBtn" class="secondary-btn">📂 Загрузить игру</button>
+        </div>
+
+        <hr>
+        <div class="field">
+            <label>Новая игра</label>
+            <div class="flex-row">
+                <select id="computerGameSelect" style="flex:1; background:#0b0f1c; border:1px solid #2a3350; border-radius:16px; padding:14px; color:#f0f4ff;">
+                    <option value="true">Против компьютера</option>
+                    <option value="false">Два игрока</option>
+                </select>
+                <button id="createGameBtn">Создать</button>
+            </div>
+        </div>
+
+        <div class="uuid-display" id="currentUserDisplay">👤 Не выполнен вход</div>
+    </div>
+
+    <!-- ПРАВАЯ ПАНЕЛЬ: Игровое поле -->
+    <div class="right-panel card">
+        <h2>⚡ Крестики‑нолики</h2>
+        <div class="status">
+            <span id="gameStatusLabel">Игра не загружена</span>
+            <span id="turnIndicator" class="message-badge">—</span>
+        </div>
+        <div id="boardContainer" class="board">
+            <!-- 3x3 создаётся динамически -->
+        </div>
+        <div id="messageBox" class="status" style="min-height: 60px;">
+            <span id="messageText">Готово.</span>
+        </div>
+        <div id="errorBox" class="error hidden" style="margin-top: 8px;"></div>
+        <div class="btn-row" style="justify-content: space-between;">
+            <button id="resetBoardBtn" class="secondary-btn">⟲ Очистить поле</button>
+            <span style="color:#7a8ab0; font-size:0.8rem;">нажимайте на клетки для хода</span>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно регистрации -->
+<div id="signUpModal" class="modal-overlay hidden">
+    <div class="modal-card">
+        <h3>📝 Регистрация</h3>
+        <div class="field">
+            <label>Имя пользователя</label>
+            <input id="signUpUsername" type="text" placeholder="например, player1" autocomplete="username">
+        </div>
+        <div class="field">
+            <label>Пароль</label>
+            <input id="signUpPassword" type="password" placeholder="••••••••" autocomplete="new-password">
+        </div>
+        <div class="field">
+            <label>Повторите пароль</label>
+            <input id="signUpPasswordRepeat" type="password" placeholder="••••••••" autocomplete="new-password">
+        </div>
+        <div id="signUpError" class="error hidden" style="margin-bottom: 12px;"></div>
+        <div class="modal-actions">
+            <button id="signUpCancelBtn" class="secondary-btn">Отмена</button>
+            <button id="signUpConfirmBtn">Создать аккаунт</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function() {
+        // ---------- НАСТРОЙКИ ----------
+        const API_BASE = 'http://localhost:8080'; // при необходимости измените
+
+        // ---------- СОСТОЯНИЕ ----------
+        let currentUserUuid = null;
+        let currentGameUuid = null;
+        let currentBoard = [
+            [null, null, null],
+            [null, null, null],
+            [null, null, null]
+        ];
+        let gameMessage = '';
+        let isLoading = false;
+
+        // DOM-элементы
+        const usernameInput = document.getElementById('usernameInput');
+        const passwordInput = document.getElementById('passwordInput');
+        const userUuidInput = document.getElementById('userUuidInput');
+        const setUserBtn = document.getElementById('setUserBtn');
+        const signUpBtn = document.getElementById('signUpBtn');
+        const gameListContainer = document.getElementById('gameListContainer');
+        const refreshGamesBtn = document.getElementById('refreshGamesBtn');
+        const gameUuidInput = document.getElementById('gameUuidInput');
+        const joinGameBtn = document.getElementById('joinGameBtn');
+        const loadGameBtn = document.getElementById('loadGameBtn');
+        const computerGameSelect = document.getElementById('computerGameSelect');
+        const createGameBtn = document.getElementById('createGameBtn');
+        const currentUserDisplay = document.getElementById('currentUserDisplay');
+        const gameStatusLabel = document.getElementById('gameStatusLabel');
+        const turnIndicator = document.getElementById('turnIndicator');
+        const boardContainer = document.getElementById('boardContainer');
+        const messageText = document.getElementById('messageText');
+        const errorBox = document.getElementById('errorBox');
+        const resetBoardBtn = document.getElementById('resetBoardBtn');
+
+        // Модальное окно регистрации
+        const signUpModal = document.getElementById('signUpModal');
+        const signUpUsername = document.getElementById('signUpUsername');
+        const signUpPassword = document.getElementById('signUpPassword');
+        const signUpPasswordRepeat = document.getElementById('signUpPasswordRepeat');
+        const signUpError = document.getElementById('signUpError');
+        const signUpCancelBtn = document.getElementById('signUpCancelBtn');
+        const signUpConfirmBtn = document.getElementById('signUpConfirmBtn');
+
+        // ---------- ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ ----------
+        function showError(msg) {
+            errorBox.textContent = msg;
+            errorBox.classList.remove('hidden');
+            setTimeout(() => errorBox.classList.add('hidden'), 6000);
+        }
+
+        function clearError() {
+            errorBox.classList.add('hidden');
+        }
+
+        function updateUserDisplay() {
+            if (currentUserUuid) {
+                currentUserDisplay.textContent = `👤 Пользователь: ${currentUserUuid}`;
+                userUuidInput.value = currentUserUuid;
+            } else {
+                currentUserDisplay.textContent = `👤 Не выполнен вход`;
+                userUuidInput.value = '';
+            }
+        }
+
+        // Преобразует boardAsList (List<List<String>> с "X"/"O"/" ") в [[1|-1|null,...],...]
+        function normalizeBoard(rawBoard) {
+            const empty = () => [[null,null,null],[null,null,null],[null,null,null]];
+            if (!rawBoard) return empty();
+
+            let rows = null;
+            if (Array.isArray(rawBoard) && rawBoard.length === 3 && rawBoard.every(r => Array.isArray(r) && r.length === 3)) {
+                rows = rawBoard;
+            } else if (Array.isArray(rawBoard) && rawBoard.length === 9) {
+                rows = [
+                    rawBoard.slice(0, 3),
+                    rawBoard.slice(3, 6),
+                    rawBoard.slice(6, 9)
+                ];
+            }
+
+            if (!rows) {
+                console.warn('normalizeBoard: не удалось распознать доску', rawBoard);
+                return empty();
+            }
+
+            const mapCell = (v) => {
+                if (v === null || v === undefined) return null;
+                if (typeof v === 'number') {
+                    if (v === 1) return 1;
+                    if (v === -1) return -1;
+                    if (v === 2) return -1;
+                    return null;
+                }
+                if (typeof v === 'string') {
+                    const s = v.trim().toUpperCase();
+                    if (s === 'X' || s === '1') return 1;
+                    if (s === 'O' || s === '-1' || s === '2') return -1;
+                    return null; // пробел или пустая строка
+                }
+                if (typeof v === 'boolean') return v ? 1 : null;
+                return null;
+            };
+
+            return rows.map(row => row.map(mapCell));
+        }
+
+        function renderBoard() {
+            boardContainer.innerHTML = '';
+            for (let r = 0; r < 3; r++) {
+                for (let c = 0; c < 3; c++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'cell';
+                    const val = currentBoard[r][c];
+                    if (val === 1) {
+                        cell.textContent = 'X';
+                        cell.classList.add('x');
+                    } else if (val === -1) {
+                        cell.textContent = 'O';
+                        cell.classList.add('o');
+                    } else {
+                        cell.textContent = '';
+                    }
+                    cell.dataset.row = r;
+                    cell.dataset.col = c;
+                    cell.addEventListener('click', () => handleCellClick(r, c));
+                    boardContainer.appendChild(cell);
+                }
+            }
+            if (!currentGameUuid || isLoading) {
+                boardContainer.querySelectorAll('.cell').forEach(c => {
+                    c.classList.add('disabled');
+                    c.style.pointerEvents = 'none';
+                });
+            } else {
+                boardContainer.querySelectorAll('.cell').forEach(c => {
+                    c.classList.remove('disabled');
+                    c.style.pointerEvents = 'auto';
+                });
+            }
+        }
+
+        function updateGameInfo() {
+            if (currentGameUuid) {
+                gameStatusLabel.textContent = `Игра: ${currentGameUuid.slice(0, 8)}…`;
+            } else {
+                gameStatusLabel.textContent = 'Игра не загружена';
+            }
+            if (gameMessage) {
+                turnIndicator.textContent = gameMessage;
+            } else {
+                turnIndicator.textContent = '—';
+            }
+            messageText.textContent = gameMessage || 'Готово.';
+        }
+
+        function setLoading(load) {
+            isLoading = load;
+            renderBoard();
+        }
+
+        // ---------- АВТОРИЗАЦИЯ ----------
+        async function apiSignUp(login, password) {
+            try {
+                const response = await fetch(`${API_BASE}/auth/sign-up`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ login, password })
+                });
+                if (response.ok) {
+                    return { ok: true };
+                }
+                const text = await response.text();
+                return { ok: false, error: text || `HTTP ${response.status}` };
+            } catch (e) {
+                return { ok: false, error: 'Ошибка сети: ' + e.message };
+            }
+        }
+
+        async function apiSignIn(username, password) {
+            try {
+                const basic = 'Basic ' + btoa(username + ':' + password);
+                const response = await fetch(`${API_BASE}/auth/sign-in`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': basic,
+                        'Content-Type': 'application/json'
+                    }
+                });
+                if (response.status === 401) {
+                    let msg = 'Неверные учётные данные';
+                    try {
+                        const data = await response.json();
+                        if (data && data.message) msg = data.message;
+                    } catch (_) {}
+                    return { ok: false, error: msg };
+                }
+                if (!response.ok) {
+                    return { ok: false, error: `Ошибка входа: HTTP ${response.status}` };
+                }
+                const data = await response.json();
+                return { ok: true, userId: data.userId };
+            } catch (e) {
+                return { ok: false, error: 'Ошибка сети: ' + e.message };
+            }
+        }
+
+        // ---------- API ИГР ----------
+        async function fetchGameList() {
+            try {
+                const response = await fetch(`${API_BASE}/getAllGames`);
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                const games = await response.json();
+                renderGameList(games);
+            } catch (e) {
+                showError('Не удалось загрузить игры: ' + e.message);
+            }
+        }
+
+        function renderGameList(games) {
+            if (!games || games.length === 0) {
+                gameListContainer.innerHTML = '<div style="color:#7a8ab0; text-align:center; padding:12px;">— игр нет —</div>';
+                return;
+            }
+            gameListContainer.innerHTML = '';
+            games.forEach(game => {
+                const div = document.createElement('div');
+                div.className = 'game-item';
+                const uuid = String(game.uuid || '?').trim();
+                const shortUuid = uuid.length > 12 ? uuid.slice(0, 8) + '…' : uuid;
+                div.innerHTML = `<span class="uuid">${shortUuid}</span><span style="color:#7f92cf; font-size:0.8rem;">👥</span>`;
+                div.addEventListener('click', () => {
+                    gameUuidInput.value = uuid;
+                });
+                gameListContainer.appendChild(div);
+            });
+        }
+
+        async function createNewGame(isComputerGame) {
+            if (!currentUserUuid) {
+                showError('Сначала войдите в аккаунт');
+                return;
+            }
+            try {
+                const url = `${API_BASE}/createNewGame?isComputerGame=${isComputerGame}&userUuid=${currentUserUuid}`;
+                const response = await fetch(url, { method: 'POST' });
+                if (!response.ok) {
+                    const err = await response.text();
+                    throw new Error(err || `HTTP ${response.status}`);
+                }
+                const gameUuid = (await response.text()).trim();
+                gameUuidInput.value = gameUuid;
+                currentGameUuid = gameUuid;
+                gameMessage = 'Игра создана!';
+                currentBoard = [[null,null,null],[null,null,null],[null,null,null]];
+                renderBoard();
+                updateGameInfo();
+                await loadGameByUuid(gameUuid);
+                await fetchGameList();
+            } catch (e) {
+                showError('Не удалось создать игру: ' + e.message);
+            }
+        }
+
+        async function joinGame(gameUuid, userUuid) {
+            if (!gameUuid || !userUuid) {
+                showError('Требуются UUID игры и UUID пользователя');
+                return;
+            }
+            const gid = String(gameUuid).trim();
+            const uid = String(userUuid).trim();
+            try {
+                const url = `${API_BASE}/userJoinsGame?userUuid=${uid}&gameUuid=${gid}`;
+                const response = await fetch(url, { method: 'PUT' });
+                if (!response.ok) {
+                    const err = await response.text();
+                    throw new Error(err || `HTTP ${response.status}`);
+                }
+                gameMessage = 'Вы присоединились к игре!';
+                await loadGameByUuid(gid);
+            } catch (e) {
+                showError('Не удалось присоединиться: ' + e.message);
+            }
+        }
+
+        async function loadGameByUuid(gameUuid) {
+            if (!gameUuid) return;
+
+            // Без encodeURIComponent: обрезаем пробелы и проверяем формат UUID,
+            // иначе fetch упадёт с "Failed to fetch" или Spring вернёт 400.
+            const id = String(gameUuid).trim();
+            if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) {
+                showError('Неверный формат UUID игры: ' + id);
+                return;
+            }
+
+            setLoading(true);
+            try {
+                const response = await fetch(`${API_BASE}/getGameByUuid/${id}`);
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                const gameAsList = await response.json();
+                console.log('Игра загружена:', gameAsList);
+
+                // --- сервер отдаёт boardAsList ---
+                if (gameAsList.boardAsList) {
+                    currentBoard = normalizeBoard(gameAsList.boardAsList);
+                }
+
+                gameMessage = gameAsList.message || 'Игра загружена';
+                currentGameUuid = id;
+                gameUuidInput.value = id;
+                renderBoard();
+                updateGameInfo();
+            } catch (e) {
+                showError('Не удалось загрузить игру: ' + e.message);
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        async function makeMove(row, col) {
+            if (!currentGameUuid) {
+                showError('Нет активной игры');
+                return;
+            }
+            if (currentBoard[row][col] !== null) {
+                showError('Клетка уже занята');
+                return;
+            }
+            setLoading(true);
+            clearError();
+            try {
+                const payload = {
+                    gameUuid: currentGameUuid,
+                    row: row,
+                    col: col,
+                    x: row,
+                    y: col
+                };
+                const response = await fetch(`${API_BASE}/makeMove`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (response.status === 400) {
+                    const text = await response.text();
+                    showError(text || 'Ход не разрешён');
+                    await loadGameByUuid(currentGameUuid);
+                    return;
+                }
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+
+                const gameAsList = await response.json();
+                console.log('После хода:', gameAsList);
+
+                // --- сервер отдаёт boardAsList ---
+                if (gameAsList.boardAsList) {
+                    currentBoard = normalizeBoard(gameAsList.boardAsList);
+                }
+
+                gameMessage = gameAsList.message || 'Ход принят';
+                renderBoard();
+                updateGameInfo();
+            } catch (e) {
+                showError('Не удалось сделать ход: ' + e.message);
+                await loadGameByUuid(currentGameUuid);
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        function handleCellClick(row, col) {
+            if (isLoading) return;
+            if (!currentGameUuid) {
+                showError('Игра не загружена. Сначала создайте или загрузите игру.');
+                return;
+            }
+            if (currentBoard[row][col] !== null) {
+                showError('Клетка уже занята');
+                return;
+            }
+            makeMove(row, col);
+        }
+
+        // ---------- МОДАЛЬНОЕ ОКНО РЕГИСТРАЦИИ ----------
+        function openSignUpModal() {
+            signUpUsername.value = usernameInput.value.trim();
+            signUpPassword.value = '';
+            signUpPasswordRepeat.value = '';
+            signUpError.classList.add('hidden');
+            signUpError.textContent = '';
+            signUpModal.classList.remove('hidden');
+            setTimeout(() => signUpUsername.focus(), 50);
+        }
+
+        function closeSignUpModal() {
+            signUpModal.classList.add('hidden');
+        }
+
+        function showSignUpError(msg) {
+            signUpError.textContent = msg;
+            signUpError.classList.remove('hidden');
+        }
+
+        async function confirmSignUp() {
+            const username = signUpUsername.value.trim();
+            const password = signUpPassword.value;
+            const repeat = signUpPasswordRepeat.value;
+
+            if (!username) {
+                showSignUpError('Введите имя пользователя');
+                return;
+            }
+            if (!password) {
+                showSignUpError('Введите пароль');
+                return;
+            }
+            if (password !== repeat) {
+                showSignUpError('Пароли не совпадают');
+                return;
+            }
+
+            signUpConfirmBtn.disabled = true;
+            signUpConfirmBtn.textContent = 'Создание…';
+            try {
+                const result = await apiSignUp(username, password);
+                if (result.ok) {
+                    closeSignUpModal();
+                    usernameInput.value = username;
+                    passwordInput.value = password;
+                    alert('Регистрация успешна!');
+                } else {
+                    showSignUpError('Ошибка регистрации: ' + result.error);
+                }
+            } finally {
+                signUpConfirmBtn.disabled = false;
+                signUpConfirmBtn.textContent = 'Создать аккаунт';
+            }
+        }
+
+        signUpBtn.addEventListener('click', () => {
+            openSignUpModal();
+        });
+
+        signUpCancelBtn.addEventListener('click', closeSignUpModal);
+        signUpConfirmBtn.addEventListener('click', confirmSignUp);
+
+        signUpModal.addEventListener('click', (e) => {
+            if (e.target === signUpModal) closeSignUpModal();
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && !signUpModal.classList.contains('hidden')) {
+                closeSignUpModal();
+            }
+        });
+        signUpPasswordRepeat.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                confirmSignUp();
+            }
+        });
+
+        setUserBtn.addEventListener('click', () => {
+            const uuid = userUuidInput.value.trim();
+            if (!uuid) {
+                showError('Введите корректный UUID');
+                return;
+            }
+            if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(uuid)) {
+                showError('Неверный формат UUID (ожидается 8-4-4-4-12 hex)');
+                return;
+            }
+            currentUserUuid = uuid;
+            updateUserDisplay();
+            localStorage.setItem('ttt_userUuid', currentUserUuid);
+            showError('UUID пользователя сохранён');
+        });
+
+        refreshGamesBtn.addEventListener('click', fetchGameList);
+
+        joinGameBtn.addEventListener('click', () => {
+            const gameUuid = gameUuidInput.value.trim();
+            if (!currentUserUuid) {
+                showError('Сначала войдите в аккаунт');
+                return;
+            }
+            if (!gameUuid) {
+                showError('Введите UUID игры');
+                return;
+            }
+            joinGame(gameUuid, currentUserUuid);
+        });
+
+        loadGameBtn.addEventListener('click', () => {
+            const gameUuid = gameUuidInput.value.trim();
+            if (!gameUuid) {
+                showError('Введите UUID игры');
+                return;
+            }
+            loadGameByUuid(gameUuid);
+        });
+
+        createGameBtn.addEventListener('click', () => {
+            const isComputer = computerGameSelect.value === 'true';
+            createNewGame(isComputer);
+        });
+
+        resetBoardBtn.addEventListener('click', () => {
+            if (!currentGameUuid) {
+                currentBoard = [[null,null,null],[null,null,null],[null,null,null]];
+                renderBoard();
+                gameMessage = 'Поле очищено';
+                updateGameInfo();
+            } else {
+                loadGameByUuid(currentGameUuid);
+            }
+        });
+
+        // ---------- ИНИЦИАЛИЗАЦИЯ ----------
+        function init() {
+            renderBoard();
+            updateUserDisplay();
+            updateGameInfo();
+            const savedUser = localStorage.getItem('ttt_userUuid');
+            if (savedUser) {
+                currentUserUuid = savedUser;
+                updateUserDisplay();
+            }
+            fetchGameList();
+        }
+
+        init();
+    })();
+</script>
+</body>
+</html>

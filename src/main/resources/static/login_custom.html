@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Auth</title>
+    <style>
+        body { font-family: system-ui, sans-serif; max-width: 420px; margin: 40px auto; padding: 0 16px; }
+        fieldset { margin-bottom: 24px; padding: 16px; border: 1px solid #ccc; border-radius: 8px; }
+        legend { font-weight: 600; padding: 0 6px; }
+        label { display: block; margin-top: 10px; font-size: 14px; }
+        input { width: 100%; box-sizing: border-box; padding: 8px; margin-top: 4px; border: 1px solid #ccc; border-radius: 4px; }
+        button { margin-top: 14px; padding: 9px 16px; border: none; border-radius: 4px; background: #2563eb; color: #fff; cursor: pointer; }
+        button:hover { background: #1d4ed8; }
+        .result { margin-top: 12px; font-size: 14px; white-space: pre-wrap; }
+        .ok { color: #15803d; }
+        .err { color: #b91c1c; }
+    </style>
+</head>
+<body>
+
+<h1>Авторизация</h1>
+
+<!-- ===================== Регистрация ===================== -->
+<fieldset>
+    <legend>Регистрация</legend>
+    <form id="signUpForm">
+        <label>Username
+            <input type="text" name="username" required autocomplete="username">
+        </label>
+        <label>Пароль
+            <input type="password" name="password" required autocomplete="new-password">
+        </label>
+        <button type="submit">Зарегистрироваться</button>
+    </form>
+    <div class="result" id="signUpResult"></div>
+</fieldset>
+
+<!-- ===================== Вход ===================== -->
+<fieldset>
+    <legend>Вход</legend>
+    <form id="signInForm">
+        <label>Username
+            <input type="text" name="username" required autocomplete="username">
+        </label>
+        <label>Пароль
+            <input type="password" name="password" required autocomplete="current-password">
+        </label>
+        <button type="submit">Войти</button>
+    </form>
+    <div class="result" id="signInResult"></div>
+</fieldset>
+
+<script>
+    // ---- Регистрация: POST /auth/sign-up ----
+    document.getElementById('signUpForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const form = e.target;
+      const resultEl = document.getElementById('signUpResult');
+      resultEl.textContent = '';
+      resultEl.className = 'result';
+
+      const body = {
+        username: form.username.value.trim(),
+        password: form.password.value
+      };
+
+      try {
+        const res = await fetch('/auth/sign-up', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+
+        if (res.ok) {
+          resultEl.textContent = 'Регистрация успешна ✓ Теперь можно войти.';
+          resultEl.classList.add('ok');
+          form.reset();
+        } else if (res.status === 400) {
+          resultEl.textContent = 'Ошибка: пользователь уже существует или неверные данные.';
+          resultEl.classList.add('err');
+        } else {
+          resultEl.textContent = 'Ошибка сервера: ' + res.status;
+          resultEl.classList.add('err');
+        }
+      } catch (err) {
+        resultEl.textContent = 'Сетевая ошибка: ' + err.message;
+        resultEl.classList.add('err');
+      }
+    });
+
+    // ---- Вход: POST /auth/sign-in ----
+    // ВАЖНО: сервер ожидает Basic Auth в заголовке Authorization,
+    // поэтому логин/пароль кодируются в base64 и отправляются в заголовке.
+    document.getElementById('signInForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const form = e.target;
+      const resultEl = document.getElementById('signInResult');
+      resultEl.textContent = '';
+      resultEl.className = 'result';
+
+      const username = form.username.value.trim();
+      const password = form.password.value;
+
+      // btoa ломается на не-ASCII (кириллица/эмодзи), поэтому оборачиваем
+      const authHeader = 'Basic ' + btoa(
+        unescape(encodeURIComponent(username + ':' + password))
+      );
+
+      try {
+        const res = await fetch('/auth/sign-in', {
+          method: 'POST',
+          headers: { 'Authorization': authHeader }
+        });
+
+        const data = await res.json().catch(() => null);
+
+        if (res.ok && data && data.userId) {
+          resultEl.textContent = 'Вход успешен ✓ userId: ' + data.userId;
+          resultEl.classList.add('ok');
+
+          // Сохраняем userId и сам заголовок — он нужен AuthFilter'у
+          // на всех последующих запросах к защищённым endpoint'ам
+          localStorage.setItem('userId', data.userId);
+          localStorage.setItem('auth', authHeader);
+
+          // РЕДИРЕКТ на другую страницу после успешной авторизации
+          window.location.href = '/index.html';
+        } else if (res.status === 401) {
+          resultEl.textContent = 'Неверные учётные данные';
+          resultEl.classList.add('err');
+        } else {
+          resultEl.textContent = 'Ошибка сервера: ' + res.status;
+          resultEl.classList.add('err');
+        }
+      } catch (err) {
+        resultEl.textContent = 'Сетевая ошибка: ' + err.message;
+        resultEl.classList.add('err');
+      }
+    });
+</script>
+
+</body>
+</html>

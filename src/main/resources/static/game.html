@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Крестики-нолики — Арена</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=UnifrakturMaguntia&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/gothic.css">
+</head>
+<body class="game-page gothic">
+
+<div class="scene">
+    <div class="vignette"></div>
+    <div class="fog fog-1"></div>
+    <div class="fog fog-2"></div>
+    <div class="stained-glass"></div>
+</div>
+
+<!-- Верхняя панель -->
+<header class="topbar-gothic">
+    <div class="brand">
+        <div class="brand-crest">✠</div>
+        <div class="brand-text">
+            <h1 class="title-gothic-sm">Крестики-нолики</h1>
+            <span>ARENA SANCTA</span>
+        </div>
+    </div>
+
+    <div class="topbar-right">
+        <div class="user-chip">
+            <div class="avatar" id="user-avatar">?</div>
+            <span id="user-info">Загрузка...</span>
+        </div>
+        <button class="btn-gothic btn-small" onclick="logout()">Выйти</button>
+    </div>
+</header>
+
+<main class="game-layout">
+
+    <!-- Левая колонка -->
+    <aside class="col">
+
+        <section class="card ornate">
+            <div class="corner corner-tl"></div>
+            <div class="corner corner-tr"></div>
+            <div class="corner corner-bl"></div>
+            <div class="corner corner-br"></div>
+
+            <h2 class="card-title"><span class="rune">✛</span> Новая игра</h2>
+
+            <label class="switch-gothic">
+                <input type="checkbox" id="vs-computer">
+                <span class="switch-box"></span>
+                <span class="switch-text">
+                        <strong>Против компьютера</strong>
+                        <small>ИИ играет вторым</small>
+                    </span>
+            </label>
+
+            <button class="btn-gothic btn-block" onclick="createGame()">Создать игру</button>
+        </section>
+
+        <section class="card ornate">
+            <div class="corner corner-tl"></div>
+            <div class="corner corner-tr"></div>
+            <div class="corner corner-bl"></div>
+            <div class="corner corner-br"></div>
+
+            <h2 class="card-title"><span class="rune">⚜</span> Присоединиться</h2>
+
+            <div class="input-group">
+                <input type="text" id="join-uuid" placeholder="UUID игры" autocomplete="off">
+                <button class="btn-gothic btn-small" onclick="joinGame()">Войти</button>
+            </div>
+        </section>
+
+        <p id="panel-error" class="error"></p>
+    </aside>
+
+    <!-- Центр -->
+    <section class="col col-center">
+        <div class="card ornate board-card">
+            <div class="corner corner-tl"></div>
+            <div class="corner corner-tr"></div>
+            <div class="corner corner-bl"></div>
+            <div class="corner corner-br"></div>
+
+            <div class="board-head">
+                <div>
+                    <span class="board-label">Текущая партия</span>
+                    <div class="board-uuid" id="current-game-uuid">—</div>
+                </div>
+                <button class="btn-gothic btn-small" onclick="loadGame()">Обновить</button>
+            </div>
+
+            <div id="board" class="board-gothic">
+                <!-- клетки генерируются в JS -->
+            </div>
+
+            <p id="game-message" class="game-message"></p>
+        </div>
+    </section>
+
+    <!-- Правая колонка -->
+    <aside class="col">
+        <section class="card ornate">
+            <div class="corner corner-tl"></div>
+            <div class="corner corner-tr"></div>
+            <div class="corner corner-bl"></div>
+            <div class="corner corner-br"></div>
+
+            <h2 class="card-title">
+                <span class="rune">☩</span> Список партий
+            </h2>
+            <button class="btn-gothic btn-small btn-block" onclick="loadGames()">Обновить список</button>
+            <ul id="games-list" class="games-list">
+                <li class="empty">Пусто</li>
+            </ul>
+        </section>
+    </aside>
+
+</main>
+
+<script src="js/game.js"></script>
+</body>
+</html>
