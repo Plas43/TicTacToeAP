@@ -6,6 +6,7 @@ public class JwtResponse {
     private String refreshToken;
 
     public JwtResponse() {}
+
     public JwtResponse(String type, String accessToken, String refreshToken) {
         this.type = type;
         this.accessToken = accessToken;

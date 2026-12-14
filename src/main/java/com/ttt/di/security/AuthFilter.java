@@ -1,6 +1,11 @@
 package com.ttt.di.security;
 
+import com.ttt.di.security.jwt.JwtAuthentication;
+import com.ttt.di.security.jwt.JwtProvider;
+import com.ttt.di.security.jwt.JwtUtil;
 import com.ttt.domain.service.impl.AuthService;
+import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.JwtException;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.ServletRequest;
@@ -19,9 +24,13 @@ import java.util.UUID;
 public class AuthFilter extends GenericFilterBean {
 
     private final AuthService authService;
+    private final JwtProvider jwtProvider;
+    private final JwtUtil jwtUtil;
 
-    public AuthFilter(AuthService authService) {
+    public AuthFilter(AuthService authService, JwtProvider jwtProvider, JwtUtil jwtUtil) {
         this.authService = authService;
+        this.jwtProvider = jwtProvider;
+        this.jwtUtil = jwtUtil;
     }
 
     @Override
@@ -29,52 +38,52 @@ public class AuthFilter extends GenericFilterBean {
                          ServletResponse response,
                          FilterChain chain) throws IOException, ServletException {
 
-
         HttpServletRequest httpRequest = (HttpServletRequest) request;
         HttpServletResponse httpResponse = (HttpServletResponse) response;
 
-
-
-//      todo ap 8/10 включить, снять комменты
-
-
-        String authHeader = httpRequest.getHeader(HttpHeaders.AUTHORIZATION);
-
-
-        UUID userId = authService.authorize(authHeader);
-
-
-        if (httpRequest.getRequestURI().equals("/auth/sign-up") ||
-                httpRequest.getRequestURI().equals("/auth/sign-in")
-
-        ) {
+        // 1. Публичные эндпоинты — пропускаем без токена
+        String uri = httpRequest.getRequestURI();
+        if (uri.equals("/auth/sign-up") || uri.equals("/auth/sign-in") || uri.equals("/auth/refresh-access")) {
             chain.doFilter(request, response);
             return;
         }
 
-        if (httpRequest.getRequestURI().equals("/auth/login")) {
-            httpResponse.setHeader("WWW-Authenticate", "Basic realm=\"api-" + System.currentTimeMillis() + "\"");
+        // 2. Достаём токен из заголовка Authorization: "Bearer {accessToken}"
+        String authHeader = httpRequest.getHeader(HttpHeaders.AUTHORIZATION);
+        String token = null;
+        if (authHeader != null && authHeader.startsWith("Bearer ")) {
+            token = authHeader.substring(7);
+        }
+
+        if (token == null || token.isBlank()) {
+            httpResponse.setHeader("WWW-Authenticate", "Bearer realm=\"api\"");
             httpResponse.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
             return;
         }
 
+        // 3. Расшифровываем токен через JwtProvider
+        try {
+            jwtProvider.validateAccessToken(token);
 
-        if (userId == null) {
+            // 4. Получаем утверждения
+            Claims claims = jwtProvider.getClaims(token);
 
-            httpResponse.setHeader("WWW-Authenticate", "Basic realm=\"api\"");
+            // 5. Создаём JwtAuthentication через JwtUtil
+            JwtAuthentication authentication = jwtUtil.createAuthentication(claims);
+
+            // 6. Кладём в SecurityContext
+            SecurityContextHolder.getContext().setAuthentication(authentication);
+
+            // при необходимости — прокинуть данные дальше
+            httpRequest.setAttribute("userId", authentication.getUserId());
+
+        } catch (JwtException | IllegalArgumentException e) {
+            SecurityContextHolder.clearContext();
+            httpResponse.setHeader("WWW-Authenticate", "Bearer realm=\"api\", error=\"invalid_token\"");
             httpResponse.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
             return;
         }
 
-
-        UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
-                userId, null, List.of());
-
-
-        SecurityContextHolder.getContext().setAuthentication(authentication);
-
-
-        httpRequest.setAttribute("userId", userId);
         chain.doFilter(request, response);
-        }
+    }
 }
