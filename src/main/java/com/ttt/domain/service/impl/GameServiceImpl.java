@@ -1,6 +1,7 @@
 package com.ttt.domain.service.impl;
 
 import com.ttt.datasource.model.MyUser;
+import com.ttt.datasource.model.PlayerRating;
 import com.ttt.datasource.repository.GameRepository;
 import com.ttt.datasource.repository.UserRepository;
 import com.ttt.domain.model.*;
@@ -10,10 +11,7 @@ import com.ttt.web.model.MoveRequest;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 
-import java.util.List;
-import java.util.Optional;
-import java.util.Random;
-import java.util.UUID;
+import java.util.*;
 
 
 public class GameServiceImpl implements GameService {
@@ -31,6 +29,15 @@ public class GameServiceImpl implements GameService {
         this.gameRepository = gameRepository;
         this.userRepository = userRepository;
         this.minimaxService = minimaxService;
+    }
+
+    public List<PlayerRating> getTopPlayers(int N) {
+        return gameRepository.getTopPlayers(N);
+    }
+
+    public List<Game> getFinishedGamesByUuid(UUID uuid) {
+        List<Game> finishedGames = gameRepository.getFinishedGamesByUUID(uuid);
+        return finishedGames;
     }
 
     @Override

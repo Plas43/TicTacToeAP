@@ -3,6 +3,7 @@ package com.ttt.domain.model;
 import com.ttt.datasource.model.MyUser;
 import org.springframework.stereotype.Component;
 
+import java.time.LocalDate;
 import java.util.UUID;
 
 @Component
@@ -16,6 +17,7 @@ public class Game {
     private Symbol symbolPlayer2;
     private boolean isComputerGame;
     private GameStatus status;
+    private LocalDate creationDate;
 
     public Game() {}
 

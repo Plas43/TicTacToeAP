@@ -1,13 +1,16 @@
 package com.ttt.web.controller.impl;
 
 
+import com.ttt.datasource.model.PlayerRating;
 import com.ttt.domain.model.Game;
 import com.ttt.domain.service.GameService;
+import com.ttt.domain.service.UserService;
 import com.ttt.exceptions.*;
 import com.ttt.web.controller.GameController;
 import com.ttt.web.mapper.WebGameMapper;
 import com.ttt.web.model.MoveRequest;
 import com.ttt.web.model.GameAsList;
+import com.ttt.web.model.RatingResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -21,10 +24,12 @@ public class GameControllerImpl implements GameController {
 
     private GameService gameService;
     private WebGameMapper mapper;
+    private UserService userService;
 
-    public GameControllerImpl(GameService gameService, WebGameMapper mapper) {
+    public GameControllerImpl(GameService gameService, WebGameMapper mapper, UserService userService) {
         this.gameService = gameService;
         this.mapper = mapper;
+        this.userService = userService;
     }
 
     // todo add to interface
@@ -108,5 +113,30 @@ public class GameControllerImpl implements GameController {
         } catch (NotYourTurnException e) {
             return new ResponseEntity<>("ДОЛЖЕН ХОДИТЬ ДРУГОЙ ИГРОК!", HttpStatus.BAD_REQUEST);
         }
+    }
+
+
+    // todo ap 9/10 INCORRECT, SHOULD USE ACCESS TOKEN, NOT UUID
+    @GetMapping("/getFinishedGamesByUuid/{uuid}")
+    public ResponseEntity<?> getFinishedGamesbyUuid(@PathVariable("uuid") String uuid) {
+        List<Game> finishedGames = gameService.getFinishedGamesByUuid(UUID.fromString(uuid));
+        return new ResponseEntity<>(finishedGames, HttpStatus.OK);      // TODO AP 4/10 what if list is empty?
+        // TODO AP 7/10 how is it called at front? Ask DS
+    }
+
+    @GetMapping("/getTopPlayers")
+    public ResponseEntity<?> getTopPlayers(int N) {
+        List<PlayerRating> topPlayers = gameService.getTopPlayers(N);
+
+        List<RatingResponse> ratingsList = new ArrayList<>();
+        for (PlayerRating playerRating : topPlayers) {
+            UUID playerUUID = playerRating.getUuid();
+            String login = userService.getUserLoginByUuid(playerUUID.toString());
+            double rating = playerRating.getRating();
+            RatingResponse ratingResponse = new RatingResponse(playerUUID, login, rating);
+            ratingsList.add(ratingResponse);
+        }
+
+        return new ResponseEntity<>(ratingsList, HttpStatus.OK);       // TODO ap 4/10 any other status?
     }
 }
