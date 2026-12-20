@@ -15,12 +15,14 @@ import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.http.HttpHeaders;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.stereotype.Component;
 import org.springframework.web.filter.GenericFilterBean;
 
 import java.io.IOException;
 import java.util.List;
 import java.util.UUID;
 
+@Component
 public class AuthFilter extends GenericFilterBean {
 
     private final AuthService authService;
@@ -43,7 +45,8 @@ public class AuthFilter extends GenericFilterBean {
 
         // 1. Публичные эндпоинты — пропускаем без токена
         String uri = httpRequest.getRequestURI();
-        if (uri.equals("/auth/sign-up") || uri.equals("/auth/sign-in") || uri.equals("/auth/refresh-access")) {
+        if (uri.equals("/auth/sign-up") || uri.equals("/auth/sign-in") || uri.equals("/auth/refresh-access")
+            ) {
             chain.doFilter(request, response);
             return;
         }

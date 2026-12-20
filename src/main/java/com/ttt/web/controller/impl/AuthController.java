@@ -68,21 +68,21 @@ public class AuthController {
         return ResponseEntity.ok(authService.refreshRefreshToken(request.getRefreshToken()));
     }
 
-
-    @GetMapping(value = "/getUserInfo")     // todo ap 4/10 заменено на другой эндпойнт ниже? удалить этот?
-    public ResponseEntity<?> getUserLoginByUuid(@RequestParam(name = "uuid") String uuidAsString) {
-
-        String login = userService.getUserLoginByUuid(uuidAsString);
-        FrontUser frontUser = new FrontUser(uuidAsString, login);       // todo ap 6/10 extract user roles?
-
-        return ResponseEntity.ok(frontUser.toString());
-
-    }
+// todo ap dummy uncomment
+//    @GetMapping(value = "/getUserInfo")     // todo ap 4/10 заменено на другой эндпойнт ниже? удалить этот?
+//    public ResponseEntity<?> getUserLoginByUuid(@RequestParam(name = "uuid") String uuidAsString) {
+//
+//        String login = userService.getUserLoginByUuid(uuidAsString);
+//        FrontUser frontUser = new FrontUser(uuidAsString, login);       // todo ap 6/10 extract user roles?
+//
+//        return ResponseEntity.ok(frontUser.toString());
+//
+//    }
 
 
     // todo ap 4/10 удалить FrontUser и метод выше?
     @GetMapping("/getUserInfoByToken")      // todo ap 5/10 или всё-таки в параметрах accessToken?
-    public ResponseEntity<?> getCurrentUser(
+    public ResponseEntity<?> getUserIdLoginAndRoles(
             @AuthenticationPrincipal JwtAuthentication authentication) {
 
         if (authentication == null) {
@@ -91,16 +91,16 @@ public class AuthController {
 
         UUID userId = authentication.getUserId();
 
-        MyUser user = userService.getUserById(userId)
+        MyUser user = userService.getUserByUuid(userId)           // todo ap ?/10 or simple user?
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, "Пользователь не найден"));
 
         UserInfoResponse response = new UserInfoResponse();
-        response.setId(user.getId());
+        response.setId(user.getUUID());
         response.setLogin(user.getLogin());
         response.setRoles(user.getRoles().stream()
-                .map(Enum::name)
-                .collect(Collectors.toSet()));
+                                        .map(Enum::name)
+                                        .collect(Collectors.toSet()));
 
         return ResponseEntity.ok(response);
     }

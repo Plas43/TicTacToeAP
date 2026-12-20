@@ -32,7 +32,6 @@ public class GameControllerImpl implements GameController {
         this.userService = userService;
     }
 
-    // todo add to interface
     @PostMapping("/createNewGame")
     public ResponseEntity<?> createGame(@RequestParam(name = "isComputerGame") boolean isComputerGame, @RequestParam(name = "userUuid") String userUuid) {
         UUID gameUuid = gameService.createGame(isComputerGame, UUID.fromString(userUuid));
@@ -117,15 +116,15 @@ public class GameControllerImpl implements GameController {
 
 
     // todo ap 9/10 INCORRECT, SHOULD USE ACCESS TOKEN, NOT UUID
-    @GetMapping("/getFinishedGamesByUuid/{uuid}")
-    public ResponseEntity<?> getFinishedGamesbyUuid(@PathVariable("uuid") String uuid) {
-        List<Game> finishedGames = gameService.getFinishedGamesByUuid(UUID.fromString(uuid));
+    @GetMapping("/getFinishedGamesByUuid/{playerUuid}")
+    public ResponseEntity<?> getFinishedGamesbyUuid(@PathVariable("playerUuid") String playerUuid) {
+        List<Game> finishedGames = gameService.getFinishedGamesByUuid(UUID.fromString(playerUuid));
         return new ResponseEntity<>(finishedGames, HttpStatus.OK);      // TODO AP 4/10 what if list is empty?
         // TODO AP 7/10 how is it called at front? Ask DS
     }
 
     @GetMapping("/getTopPlayers")
-    public ResponseEntity<?> getTopPlayers(int N) {
+    public ResponseEntity<?> getTopPlayers(@RequestParam(name = "N") int N) {
         List<PlayerRating> topPlayers = gameService.getTopPlayers(N);
 
         List<RatingResponse> ratingsList = new ArrayList<>();

@@ -23,16 +23,18 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 public class SpringConfiguration {
 
     private final AuthService authService;
+    private final AuthFilter authFilter;
 
-    public SpringConfiguration(AuthService authService) {
+    public SpringConfiguration(AuthService authService, AuthFilter authFilter) {
         this.authService = authService;
+        this.authFilter = authFilter;
     }
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http.csrf(csrf -> csrf.disable())
                 .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED))
-                .addFilterAfter(new AuthFilter(authService), UsernamePasswordAuthenticationFilter.class);
+                .addFilterAfter(authFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
     }

@@ -33,7 +33,11 @@ public class JwtAuthentication implements Authentication {
     @Override public Object getCredentials() { return null; }
     @Override public Object getDetails()     { return details; }   // ← required
     @Override public Object getPrincipal()   { return userId; }
-    @Override public String getName()        { return userId.toString(); }
+    @Override public String getName()        { return userId.toString(); }      // todo ap 4/10 misnomer?
     @Override public boolean isAuthenticated() { return authenticated; }
     @Override public void setAuthenticated(boolean authenticated) { this.authenticated = authenticated; }
+
+    public UUID getUserId() {
+        return userId;
+    }
 }

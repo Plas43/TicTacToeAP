@@ -5,6 +5,7 @@ import com.ttt.di.security.jwt.JwtAuthentication;
 import com.ttt.di.security.jwt.JwtProvider;
 import com.ttt.di.security.jwt.JwtRequest;
 import com.ttt.di.security.jwt.JwtResponse;
+import com.ttt.domain.model.Role;
 import com.ttt.domain.service.UserService;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -12,6 +13,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 @Service
@@ -58,7 +60,7 @@ public class AuthService {
         }
 
         UUID userId = jwtProvider.getUserId(refreshToken);
-        MyUser myUser = userService.getUserById(userId)
+        MyUser myUser = userService.getUserByUuid(userId)
                 .orElseThrow(() -> new IllegalArgumentException(
                         "Пользователь не найден: " + userId));
 
@@ -96,10 +98,10 @@ public class AuthService {
 
     private JwtResponse buildJwtResponse(MyUser myUser) {
         UUID userId = myUser.getUUID();
-        String role = myUser.getRoles(); // todo ap 5/10 hashset of roles? & см. TODO в предыдущем ответе
+        Set<Role> roles = myUser.getRoles();   // было: String role = myUser.getRoles() — тип не совпадал
 
-        String accessToken = jwtProvider.generateAccessToken(userId, role);
-        String refreshToken = jwtProvider.generateRefreshToken(userId);
+        String accessToken = jwtProvider.generateAccessToken(userId, roles);
+        String refreshToken = jwtProvider.generateRefreshToken(userId);     // todo ap 6/10 make sure is supposed to happen each time
 
         return new JwtResponse(BEARER, accessToken, refreshToken);
     }

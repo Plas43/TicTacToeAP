@@ -23,11 +23,11 @@ public interface GameRepositoryPostgre extends JpaRepository<GameEntity,String> 
     @Query("""
     SELECT new com.ttt.datasource.model.PlayerRating(
         u.id,
-        CAST(SUM(CASE WHEN (g.player1 = u AND g.status = 'WIN_PLAYER_1')
-                        OR (g.player2 = u AND g.status = 'WIN_PLAYER_2') THEN 1 ELSE 0 END) AS double)
+        CAST(SUM(CASE WHEN (g.player1 = u AND g.status = 'VICTORY_PLAYER1')
+                        OR (g.player2 = u AND g.status = 'VICTORY_PLAYER2') THEN 1 ELSE 0 END) AS double)
         /
-        NULLIF(CAST(SUM(CASE WHEN (g.player1 = u AND g.status = 'WIN_PLAYER_2')
-                              OR (g.player2 = u AND g.status = 'WIN_PLAYER_1')
+        NULLIF(CAST(SUM(CASE WHEN (g.player1 = u AND g.status = 'VICTORY_PLAYER1')
+                              OR (g.player2 = u AND g.status = 'VICTORY_PLAYER2')
                               OR g.status = 'DRAW' THEN 1 ELSE 0 END) AS double), 0)
     )
     FROM MyUser u

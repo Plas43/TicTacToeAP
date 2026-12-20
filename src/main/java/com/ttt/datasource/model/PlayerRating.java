@@ -4,11 +4,15 @@ import java.util.UUID;
 
 public class PlayerRating {
     private UUID uuid;
-    private double rating;
+    private Double rating;
 
-    public PlayerRating(UUID uuid, double rating) {
+    public PlayerRating(UUID uuid, Double rating) {
         this.uuid = uuid;
-        this.rating = rating;
+        if (rating == null) {
+            this.rating = 0.0;
+        } else {
+            this.rating = rating;
+        }
     }
 
     public UUID getUuid() {

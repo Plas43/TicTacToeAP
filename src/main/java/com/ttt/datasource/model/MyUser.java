@@ -1,7 +1,10 @@
 package com.ttt.datasource.model;
 
+import com.ttt.domain.model.Role;
 import jakarta.persistence.*;
 
+import java.util.HashSet;
+import java.util.Set;
 import java.util.UUID;
 
 @Entity
@@ -10,10 +13,19 @@ public class MyUser {
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
-    private UUID id;
+    private UUID uuid;
 
     @Column(unique = true)
     private String login;
+
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(
+            name = "user_roles",
+            joinColumns = @JoinColumn(name = "user_id")
+    )
+    @Column(name = "role", nullable = false)
+    @Enumerated(EnumType.STRING)
+    private Set<Role> roles = new HashSet<>();
 
 
     @Column
@@ -22,17 +34,18 @@ public class MyUser {
     public MyUser() {
     }
 
-    public MyUser(String login, String password) {
+    public MyUser(String login, String password, Set<Role> roles) {
         this.login = login;
         this.password = password;
+        this.roles = roles;
     }
 
     public UUID getUUID() {
-        return id;
+        return uuid;
     }
 
-    public void setId(UUID id) {
-        this.id = id;
+    public void setUuid(UUID uuid) {
+        this.uuid = uuid;
     }
 
     public String getLogin() {
@@ -49,5 +62,9 @@ public class MyUser {
 
     public void setPassword(String password) {
         this.password = password;
+    }
+
+    public Set<Role> getRoles() {
+        return roles;
     }
 }
