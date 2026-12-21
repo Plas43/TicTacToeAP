@@ -11,6 +11,7 @@ import com.ttt.web.model.MoveRequest;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 
+import java.time.LocalDate;
 import java.util.*;
 
 
@@ -59,6 +60,8 @@ public class GameServiceImpl implements GameService {
     public UUID createGameWithComputer(UUID playerId) {
         Game game = new Game();
 
+        game.setCreationDate(LocalDate.now());
+
         game.setIsGameVsComputer(true);
 
         // todo ap 4/10 optional validation
@@ -94,6 +97,8 @@ public class GameServiceImpl implements GameService {
 
     public UUID createGamePvp() {
         Game game = new Game();
+
+        game.setCreationDate(LocalDate.now());
 
         game.setIsGameVsComputer(false);
         game.setStatus(GameStatus.WAITING);

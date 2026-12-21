@@ -28,16 +28,28 @@ public class GameEntity {
     @Column(name = "symbol_player_2")
     private String symbolPlayer2;
 
-    public GameEntity(String uuid, String field, MyUser player1, MyUser player2, String symbolPlayer1, String symbolPlayer2) {
+    @Column(name = "creation_date")
+    private String creationDate;
+
+    public GameEntity(String uuid, String field, MyUser player1, MyUser player2, String symbolPlayer1, String symbolPlayer2, String creationDate) {
         this.uuid = uuid;
         this.field = field;
         this.player1 = player1;
         this.player2 = player2;
         this.symbolPlayer1 = symbolPlayer1;
         this.symbolPlayer2 = symbolPlayer2;
+        this.creationDate = creationDate;
     }
 
     public GameEntity() {}
+
+    public String getCreationDate() {
+        return creationDate;
+    }
+
+    public void setCreationDate(String creationDate) {
+        this.creationDate = creationDate;
+    }
 
     public String getUuid() {
         return uuid;

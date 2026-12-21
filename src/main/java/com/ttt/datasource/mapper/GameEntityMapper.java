@@ -18,19 +18,15 @@ public class GameEntityMapper {
         String uuid = game.getUUID().toString();
         String field = matrixToString(game.getBoard().getMatrix());
 
-
-        //todo ap 5/10 minimax computer moves in center
-
-        // todo ap 6/10
         String symbolPlayer1 = game.getSymbolPlayer1() == null ? null : game.getSymbolPlayer1().toString();
         String symbolPlayer2 = game.getSymbolPlayer2() == null ? null : game.getSymbolPlayer2().toString();
         boolean isComputerGame = game.isComputerGame();
 
         String status = game.getStatus() == null ? null : game.getStatus().toString();
 
+        String creationDate = game.getCreationDate().toString();
 
-
-        GameEntity entity = new GameEntity(uuid, field, game.getPlayer1(), game.getPlayer2(), symbolPlayer1, symbolPlayer2);
+        GameEntity entity = new GameEntity(uuid, field, game.getPlayer1(), game.getPlayer2(), symbolPlayer1, symbolPlayer2, creationDate);
         entity.setStatus(status);
         entity.setComputerGame(isComputerGame);
 

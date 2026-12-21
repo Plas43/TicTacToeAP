@@ -42,7 +42,7 @@ public class GameRepositoryImpl implements GameRepository {
 
     @Override
     public List<Game> getFinishedGamesByUUID(UUID uuid) {
-        List<GameEntity> finishedGameEntities = gameRepositoryJpa.findFinishedGamesByUserUuid(uuid.toString());
+        List<GameEntity> finishedGameEntities = gameRepositoryJpa.findFinishedGamesByUserUuid(uuid);
 
         List<Game> finishedGames = new ArrayList<>();
 

@@ -41,12 +41,11 @@ document.getElementById('login-form').addEventListener('submit', async (e) => {
     const errEl = document.getElementById('login-error');
     errEl.textContent = '';
 
-    const basic = 'Basic ' + btoa(login + ':' + password);
-
     try {
         const res = await fetch(`${API}/auth/sign-in`, {
             method: 'POST',
-            headers: { 'Authorization': basic }
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ login, password })
         });
 
         if (!res.ok) {
@@ -54,9 +53,10 @@ document.getElementById('login-form').addEventListener('submit', async (e) => {
             return;
         }
 
-        const data = await res.json(); // { userId: "..." }
-        localStorage.setItem('authHeader', basic);
-        localStorage.setItem('userId', data.userId);
+        const data = await res.json(); // { type, accessToken, refreshToken }
+        localStorage.setItem('tokenType', data.type);
+        localStorage.setItem('accessToken', data.accessToken);
+        localStorage.setItem('refreshToken', data.refreshToken);
 
         window.location.href = 'game.html';
     } catch (err) {

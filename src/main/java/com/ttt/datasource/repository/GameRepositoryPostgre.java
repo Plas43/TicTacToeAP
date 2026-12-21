@@ -9,6 +9,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.UUID;
 
 @Repository
 public interface GameRepositoryPostgre extends JpaRepository<GameEntity,String> {
@@ -18,7 +19,7 @@ public interface GameRepositoryPostgre extends JpaRepository<GameEntity,String> 
             WHERE (g.status = 'VICTORY_PLAYER1' OR g.status = 'VICTORY_PLAYER2' OR g.status = 'DRAW')
               AND (g.player1.uuid = :uuid OR g.player2.uuid = :uuid)
             """)
-    List<GameEntity> findFinishedGamesByUserUuid(@Param("uuid") String uuid);
+    List<GameEntity> findFinishedGamesByUserUuid(@Param("uuid") UUID uuid);
 
     @Query("""
     SELECT new com.ttt.datasource.model.PlayerRating(

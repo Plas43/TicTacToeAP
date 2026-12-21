@@ -1,6 +1,6 @@
 const API = 'http://localhost:8080';
 
-const authHeader = localStorage.getItem('authHeader');
+const authHeader = localStorage.getItem('accessToken');
 const userId = localStorage.getItem('userId');
 
 if (!authHeader || !userId) {

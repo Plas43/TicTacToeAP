@@ -46,7 +46,8 @@ public class AuthFilter extends GenericFilterBean {
         // 1. Публичные эндпоинты — пропускаем без токена
         String uri = httpRequest.getRequestURI();
         if (uri.equals("/auth/sign-up") || uri.equals("/auth/sign-in") || uri.equals("/auth/refresh-access")
-            ) {
+            || uri.equals("/") || uri.equals("/index.html") || uri.equals("/js/auth.js")
+            || uri.equals("/css/gothic.css")) {
             chain.doFilter(request, response);
             return;
         }
