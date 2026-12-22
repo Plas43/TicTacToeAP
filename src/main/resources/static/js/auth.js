@@ -58,6 +58,7 @@ document.getElementById('login-form').addEventListener('submit', async (e) => {
         localStorage.setItem('accessToken', data.accessToken);
         localStorage.setItem('refreshToken', data.refreshToken);
 
+//        document.cookie = `authHeader=${encodeURIComponent(authHeader)}; path=/; SameSite=Lax`;
         window.location.href = 'game.html';
     } catch (err) {
         errEl.textContent = 'Ошибка сети: ' + err.message;
