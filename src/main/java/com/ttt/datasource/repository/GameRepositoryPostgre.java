@@ -27,8 +27,8 @@ public interface GameRepositoryPostgre extends JpaRepository<GameEntity,String> 
         CAST(SUM(CASE WHEN (g.player1 = u AND g.status = 'VICTORY_PLAYER1')
                         OR (g.player2 = u AND g.status = 'VICTORY_PLAYER2') THEN 1 ELSE 0 END) AS double)
         /
-        NULLIF(CAST(SUM(CASE WHEN (g.player1 = u AND g.status = 'VICTORY_PLAYER1')
-                              OR (g.player2 = u AND g.status = 'VICTORY_PLAYER2')
+        NULLIF(CAST(SUM(CASE WHEN (g.player1 = u AND g.status = 'VICTORY_PLAYER2')
+                              OR (g.player2 = u AND g.status = 'VICTORY_PLAYER1')
                               OR g.status = 'DRAW' THEN 1 ELSE 0 END) AS double), 0)
     )
     FROM MyUser u

@@ -51,6 +51,7 @@ public class AuthFilter extends GenericFilterBean {
                 || uri.equals("/")
                 || uri.equals("/index.html")
                 || uri.equals("/js/auth.js")
+                || uri.equals("/js/game.js")
                 || uri.equals("/css/gothic.css")
                 || uri.equals("/game.html")) {
             chain.doFilter(request, response);

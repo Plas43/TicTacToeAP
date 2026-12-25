@@ -55,8 +55,23 @@ document.getElementById('login-form').addEventListener('submit', async (e) => {
 
         const data = await res.json(); // { type, accessToken, refreshToken }
         localStorage.setItem('tokenType', data.type);
-        localStorage.setItem('accessToken', data.accessToken);
-        localStorage.setItem('refreshToken', data.refreshToken);
+        localStorage.setItem('accessToken', 'Bearer ' + data.accessToken);
+        localStorage.setItem('refreshToken', 'Bearer ' + data.refreshToken);
+
+        const res2 = await fetch(`${API}/auth/getUserInfoByToken`, {
+                method: 'GET',
+                headers: { 'Authorization': `${localStorage.getItem('accessToken')}` }
+            });
+
+
+         if (!res2.ok) {
+            localStorage.clear();
+             errEl.textContent = 'Ошибка при получении информации о пользователе';
+             return;
+         }
+
+         const data2 = await res2.json();
+         localStorage.setItem('userId', data2.id);
 
 //        document.cookie = `authHeader=${encodeURIComponent(authHeader)}; path=/; SameSite=Lax`;
         window.location.href = 'game.html';

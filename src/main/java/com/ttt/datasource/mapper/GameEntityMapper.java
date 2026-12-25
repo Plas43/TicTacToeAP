@@ -24,7 +24,7 @@ public class GameEntityMapper {
 
         String status = game.getStatus() == null ? null : game.getStatus().toString();
 
-        String creationDate = game.getCreationDate().toString();
+        String creationDate = game.getCreationDate() == null ? null : game.getCreationDate().toString();
 
         GameEntity entity = new GameEntity(uuid, field, game.getPlayer1(), game.getPlayer2(), symbolPlayer1, symbolPlayer2, creationDate);
         entity.setStatus(status);
