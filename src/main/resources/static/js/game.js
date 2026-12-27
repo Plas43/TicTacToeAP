@@ -15,6 +15,15 @@ function authHeaders(extra = {}) {
     return { 'Authorization': authHeader, ...extra };
 }
 
+function escapeHtml(str) {
+    return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
 // ---------- Обновление токенов ----------
 async function refreshTokens() {
     if (!refreshToken) {
@@ -150,12 +159,51 @@ async function loadGames() {
         list.innerHTML = '';
         games.forEach(g => {
             const li = document.createElement('li');
-            li.innerHTML = `<span>${g.uuid}</span>`;
+            li.innerHTML = `<span>${escapeHtml(g.uuid)}</span>`;
             li.onclick = () => {
                 currentGameUuid = g.uuid;
                 document.getElementById('current-game-uuid').textContent = g.uuid;
                 loadGame();
             };
+            list.appendChild(li);
+        });
+    } catch (e) {
+        list.innerHTML = '<li>Ошибка сети</li>';
+    }
+}
+
+// ---------- Лучшие игроки ----------
+async function loadTopPlayers() {
+    const list = document.getElementById('top-players-list');
+    const nInput = document.getElementById('top-players-n');
+    const n = Math.max(1, parseInt(nInput.value, 10) || 10);
+
+    list.innerHTML = 'Загрузка...';
+
+    try {
+        const res = await apiFetch(`/getTopPlayers?N=${encodeURIComponent(n)}`);
+
+        if (!res.ok) {
+            list.innerHTML = '<li>Ошибка загрузки</li>';
+            return;
+        }
+
+        const players = await res.json();
+
+        if (!players || players.length === 0) {
+            list.innerHTML = '<li class="empty">Пока нет игроков</li>';
+            return;
+        }
+
+        list.innerHTML = '';
+        players.forEach((p, idx) => {
+            const li = document.createElement('li');
+            li.className = 'top-player-item';
+            li.innerHTML = `
+                <span class="top-player-rank">${idx + 1}</span>
+                <span class="top-player-login">${escapeHtml(p.login || p.uuid)}</span>
+                <span class="top-player-rating">${Number(p.rating).toFixed(2)}</span>
+            `;
             list.appendChild(li);
         });
     } catch (e) {
@@ -222,4 +270,5 @@ async function makeMove(row, col) {
 // ---------- Инициализация ----------
 loadUserInfo();
 loadGames();
+loadTopPlayers();
 renderBoard(null, '');

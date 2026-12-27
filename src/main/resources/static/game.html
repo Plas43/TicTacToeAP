@@ -118,6 +118,28 @@
                 <li class="empty">Пусто</li>
             </ul>
         </section>
+
+        <!-- НОВАЯ КАРТОЧКА: Лучшие игроки -->
+        <section class="card ornate">
+            <div class="corner corner-tl"></div>
+            <div class="corner corner-tr"></div>
+            <div class="corner corner-bl"></div>
+            <div class="corner corner-br"></div>
+
+            <h2 class="card-title">
+                <span class="rune">♛</span> Лучшие игроки
+            </h2>
+
+            <div class="input-group" style="margin-bottom: 12px;">
+                <input type="number" id="top-players-n" value="10" min="1" max="100"
+                       placeholder="N" autocomplete="off">
+                <button class="btn-gothic btn-small" onclick="loadTopPlayers()">Показать</button>
+            </div>
+
+            <ul id="top-players-list" class="games-list">
+                <li class="empty">Пусто</li>
+            </ul>
+        </section>
     </aside>
 
 </main>
