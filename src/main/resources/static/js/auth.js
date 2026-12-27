@@ -56,7 +56,7 @@ document.getElementById('login-form').addEventListener('submit', async (e) => {
         const data = await res.json(); // { type, accessToken, refreshToken }
         localStorage.setItem('tokenType', data.type);
         localStorage.setItem('accessToken', 'Bearer ' + data.accessToken);
-        localStorage.setItem('refreshToken', 'Bearer ' + data.refreshToken);
+        localStorage.setItem('refreshToken', data.refreshToken);
 
         const res2 = await fetch(`${API}/auth/getUserInfoByToken`, {
                 method: 'GET',

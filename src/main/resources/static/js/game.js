@@ -1,6 +1,7 @@
 const API = 'http://localhost:8080';
 
-const authHeader = localStorage.getItem('accessToken');
+let authHeader = localStorage.getItem('accessToken');
+let refreshToken = localStorage.getItem('refreshToken');
 const userId = localStorage.getItem('userId');
 
 if (!authHeader || !userId) {
@@ -14,11 +15,61 @@ function authHeaders(extra = {}) {
     return { 'Authorization': authHeader, ...extra };
 }
 
+// ---------- Обновление токенов ----------
+async function refreshTokens() {
+    if (!refreshToken) {
+        throw new Error('Нет refresh-токена');
+    }
+
+    const res = await fetch(API + '/auth/refresh-access', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ refreshToken })
+    });
+
+    if (!res.ok) {
+        throw new Error('Не удалось обновить токен');
+    }
+
+    const data = await res.json();
+    // JwtResponse: { type, accessToken, refreshToken }
+    authHeader = data.type + ' ' + data.accessToken;
+    localStorage.setItem('accessToken', authHeader);
+
+    if (data.refreshToken) {
+        refreshToken = data.refreshToken;
+        localStorage.setItem('refreshToken', refreshToken);
+    }
+}
+
+// ---------- apiFetch с автоматическим обновлением токена ----------
+let refreshPromise = null;
+
 async function apiFetch(path, options = {}) {
-    const res = await fetch(API + path, {
+    const makeRequest = () => fetch(API + path, {
         ...options,
         headers: authHeaders(options.headers || {})
     });
+
+    let res = await makeRequest();
+
+    // Если 401 — пробуем обновить токен и повторить запрос один раз
+    if (res.status === 401) {
+        if (!refreshPromise) {
+            refreshPromise = refreshTokens().finally(() => { refreshPromise = null; });
+        }
+
+        try {
+            await refreshPromise;
+        } catch (e) {
+            logout();
+            throw e;
+        }
+
+        // Повторяем запрос с новым access-токеном
+        res = await makeRequest();
+    }
+
     return res;
 }
 
@@ -37,7 +88,6 @@ async function loadUserInfo() {
         const res = await apiFetch(`/auth/getUserInfo?uuid=${encodeURIComponent(userId)}`);
         if (res.ok) {
             const text = await res.text();
-            // Бэкенд возвращает toString() вида FrontUser{uuidAsString='...', login='...'}
             const m = text.match(/login='([^']*)'/);
             document.getElementById('user-info').textContent =
                 'Вы: ' + (m ? m[1] : userId);
